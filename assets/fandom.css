@@ -1,0 +1,617 @@
+/* ==========================================================================
+   Jianghu Tiga Meterai — gaya wiki untuk Fandom
+   Tempel ke: MediaWiki:Common.css
+   Semua selektor berawalan .tm- sehingga tidak mengganggu halaman lain.
+   Aman untuk tema terang dan gelap Fandom.
+   ========================================================================== */
+
+.tm-page,
+.tm-beranda {
+  --tm-ink: #1b1814;
+  --tm-ink-soft: #4c4439;
+  --tm-paper: #f8f4ea;
+  --tm-paper-2: #fffdf7;
+  --tm-line: #e2d7c0;
+  --tm-line-soft: #efe7d7;
+  --tm-red: #9d2b20;
+  --tm-jade: #2c6a58;
+  --tm-gold: #b3893c;
+
+  color: var(--tm-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  line-height: 1.72;
+  text-align: left;
+}
+
+body.theme-dark .tm-page,
+body.theme-dark .tm-beranda {
+  --tm-ink: #ece4d4;
+  --tm-ink-soft: #c3b8a4;
+  --tm-paper: #17130f;
+  --tm-paper-2: #201b15;
+  --tm-line: #3a3128;
+  --tm-line-soft: #2b241d;
+  --tm-red: #e0745f;
+  --tm-jade: #7fbda8;
+  --tm-gold: #d8b169;
+}
+
+/* ---------- tautan & judul ------------------------------------------------ */
+
+.tm-page a,
+.tm-beranda a {
+  color: var(--tm-jade);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(44, 106, 88, 0.28);
+}
+
+.tm-page a:hover,
+.tm-beranda a:hover {
+  color: var(--tm-red);
+  border-bottom-color: var(--tm-red);
+}
+
+.tm-page h2,
+.tm-beranda h2,
+.tm-page h3,
+.tm-beranda h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--tm-ink);
+  border: 0;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tm-page h2 {
+  font-size: 1.55rem;
+  margin: 2.2em 0 0.7em;
+  padding-bottom: 0.35em;
+  border-bottom: 2px solid var(--tm-line);
+  letter-spacing: 0.01em;
+}
+
+.tm-page h2::before {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.9em;
+  margin-right: 0.5em;
+  background: var(--tm-red);
+  transform: skewX(-12deg);
+  opacity: 0.85;
+}
+
+.tm-page h3 {
+  font-size: 1.2rem;
+  margin: 1.8em 0 0.5em;
+}
+
+.tm-page h4,
+.tm-beranda h4 {
+  font-size: 1.04rem;
+  margin: 1.5em 0 0.4em;
+}
+
+.tm-page h5,
+.tm-beranda h5 {
+  font-size: 0.97rem;
+  margin: 1.3em 0 0.35em;
+  color: var(--tm-ink-soft);
+}
+
+.tm-page h6,
+.tm-beranda h6 {
+  font-size: 0.9rem;
+  margin: 1.1em 0 0.3em;
+  color: var(--tm-ink-soft);
+  font-style: italic;
+}
+
+.tm-body p,
+.tm-prose p {
+  margin: 0.85em 0;
+}
+
+.tm-body strong,
+.tm-prose strong {
+  color: var(--tm-ink);
+  font-weight: 700;
+}
+
+/* ---------- kotak info bab ------------------------------------------------- */
+
+.tm-page table.tm-infobox,
+.tm-beranda table.tm-infobox {
+  float: right;
+  width: min(320px, 100%);
+  margin: 0.2em 0 1.4em 1.6em;
+  border: 1px solid var(--tm-line);
+  border-collapse: collapse;
+  background: var(--tm-paper-2);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.tm-page table.tm-infobox th,
+.tm-page table.tm-infobox td,
+.tm-beranda table.tm-infobox th,
+.tm-beranda table.tm-infobox td {
+  border: 1px solid var(--tm-line-soft);
+  padding: 0.45em 0.7em;
+  vertical-align: top;
+}
+
+.tm-page table.tm-infobox th,
+.tm-beranda table.tm-infobox th {
+  width: 38%;
+  text-align: left;
+  font-weight: 600;
+  color: var(--tm-ink-soft);
+  background: rgba(179, 137, 60, 0.08);
+  white-space: nowrap;
+}
+
+/* ---------- tabel ---------------------------------------------------------- */
+
+.tm-table-wrap {
+  max-width: 100%;
+  margin: 1.2em 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tm-page table.tm-table,
+.tm-beranda table.tm-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  border: 1px solid var(--tm-line);
+  background: var(--tm-paper-2);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.tm-page table.tm-table th,
+.tm-beranda table.tm-table th {
+  background: rgba(44, 106, 88, 0.12);
+  color: var(--tm-ink);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.55em 0.7em;
+  border-bottom: 2px solid rgba(44, 106, 88, 0.35);
+  vertical-align: bottom;
+}
+
+.tm-page table.tm-table td,
+.tm-beranda table.tm-table td {
+  padding: 0.5em 0.7em;
+  border-top: 1px solid var(--tm-line-soft);
+  vertical-align: top;
+}
+
+.tm-page table.tm-table tbody tr:nth-child(even) td,
+.tm-beranda table.tm-table tbody tr:nth-child(even) td {
+  background: rgba(179, 137, 60, 0.05);
+}
+
+/* ---------- kutipan, kode, garis ------------------------------------------ */
+
+.tm-body blockquote,
+.tm-prose blockquote {
+  margin: 1.3em 0;
+  padding: 0.7em 1.1em;
+  border-left: 3px solid var(--tm-red);
+  background: rgba(157, 43, 32, 0.05);
+  color: var(--tm-ink-soft);
+  font-style: italic;
+}
+
+.tm-body blockquote p,
+.tm-prose blockquote p {
+  margin: 0.4em 0;
+}
+
+.tm-body code,
+.tm-prose code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: rgba(179, 137, 60, 0.16);
+  color: var(--tm-red);
+  border: 0;
+}
+
+.tm-code {
+  margin: 1.3em 0;
+  padding: 1em 1.2em;
+  overflow-x: auto;
+  background: #14110e;
+  color: #e7ddc8;
+  border: 1px solid #2c251c;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.tm-code code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+.tm-body hr,
+.tm-prose hr {
+  border: 0;
+  border-top: 1px solid var(--tm-line);
+  margin: 2em 0;
+}
+
+.tm-page ul,
+.tm-page ol,
+.tm-beranda ul,
+.tm-beranda ol {
+  margin: 0.8em 0 0.8em 1.4em;
+}
+
+.tm-page li,
+.tm-beranda li {
+  margin: 0.3em 0;
+}
+
+/* ---------- remah & navigasi ---------------------------------------------- */
+
+.tm-crumb {
+  margin: 0 0 1.2em;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tm-ink-soft);
+}
+
+.tm-crumb a {
+  border: 0;
+}
+
+.tm-crumb-sep {
+  margin: 0 0.5em;
+  color: var(--tm-gold);
+}
+
+.tm-nav {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+  align-items: stretch;
+  margin: 2.4em 0 0;
+  padding-top: 1.2em;
+  border-top: 2px solid var(--tm-line);
+}
+
+.tm-nav a {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  flex: 1 1 240px;
+  padding: 0.6em 0.9em;
+  border: 1px solid var(--tm-line);
+  border-radius: 3px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  background: var(--tm-paper-2);
+}
+
+.tm-nav a:hover {
+  border-color: var(--tm-jade);
+  color: var(--tm-jade);
+}
+
+.tm-nav-next {
+  text-align: right;
+  justify-content: flex-end;
+}
+
+.tm-nav-arrow {
+  color: var(--tm-red);
+  font-weight: 700;
+}
+
+.tm-nav-home {
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.75rem !important;
+}
+
+.tm-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tm-nav-off {
+  display: none !important;
+}
+
+/* ---------- beranda -------------------------------------------------------- */
+
+.tm-hero {
+  position: relative;
+  margin: 0 0 2em;
+  padding: 2.6em 1.6em;
+  text-align: center;
+  border: 1px solid var(--tm-line);
+  border-top: 4px solid var(--tm-red);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(179, 137, 60, 0.18), transparent 70%),
+    var(--tm-paper-2);
+}
+
+.tm-hero-kicker {
+  margin: 0 0 0.7em;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--tm-red);
+}
+
+.tm-hero-title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+  color: var(--tm-ink);
+}
+
+.tm-hero-sub {
+  margin: 0.8em 0 0;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--tm-ink-soft);
+}
+
+.tm-hero-meta {
+  margin: 0.5em 0 0;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--tm-jade);
+}
+
+.tm-hero-quote {
+  max-width: 46em;
+  margin: 1.6em auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--tm-ink-soft);
+  font-family: Georgia, serif;
+}
+
+.tm-beranda ul.tm-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 1px;
+  margin: 0 0 2.4em;
+  padding: 0;
+  list-style: none;
+  background: var(--tm-line);
+  border: 1px solid var(--tm-line);
+}
+
+.tm-beranda ul.tm-stats li {
+  margin: 0;
+  padding: 0.9em 0.6em;
+  text-align: center;
+  background: var(--tm-paper-2);
+}
+
+.tm-stat-num {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--tm-red);
+  line-height: 1.1;
+}
+
+.tm-stat-label {
+  display: block;
+  margin-top: 0.25em;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tm-ink-soft);
+}
+
+.tm-section {
+  margin: 0 0 2.6em;
+}
+
+.tm-section-lead {
+  margin-top: -0.3em;
+  color: var(--tm-ink-soft);
+  font-style: italic;
+}
+
+.tm-bagian {
+  margin: 2em 0 0;
+}
+
+.tm-bagian-title {
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+  margin: 0 0 0.9em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--tm-line);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.tm-bagian-no {
+  flex: 0 0 auto;
+  padding: 0.1em 0.55em;
+  border-radius: 2px;
+  background: var(--tm-red);
+  color: #fff;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.tm-beranda ul.tm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.7em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-beranda li.tm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  margin: 0;
+  padding: 0.7em 0.85em;
+  border: 1px solid var(--tm-line);
+  background: var(--tm-paper-2);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.tm-beranda li.tm-card:hover {
+  border-color: var(--tm-jade);
+  transform: translateY(-1px);
+}
+
+.tm-beranda li.tm-card a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  border: 0;
+  color: var(--tm-ink);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tm-card-no {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tm-red);
+}
+
+.tm-card-title {
+  font-size: 0.95rem;
+}
+
+.tm-card-meta {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--tm-ink-soft);
+  opacity: 0.8;
+}
+
+.tm-note {
+  margin: 2.4em 0 0;
+  padding: 1em 1.2em;
+  border: 1px solid var(--tm-line);
+  border-left: 3px solid var(--tm-gold);
+  background: rgba(179, 137, 60, 0.07);
+  font-size: 0.92rem;
+  color: var(--tm-ink-soft);
+}
+
+.tm-note p {
+  margin: 0.3em 0;
+}
+
+/* ---------- halaman kanon satu berkas ------------------------------------- */
+
+.tm-page-full .tm-chapter {
+  padding-top: 1em;
+  border-top: 1px solid var(--tm-line-soft);
+  margin-top: 2.4em;
+}
+
+.tm-page-full .tm-chapter:first-of-type {
+  border-top: 0;
+  margin-top: 0;
+}
+
+.tm-chapter-title {
+  margin: 0 0 0.8em;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  padding: 0;
+  border: 0;
+}
+
+.tm-toc-mini {
+  margin: 0 0 2em;
+  padding: 1em 1.2em;
+  border: 1px solid var(--tm-line);
+  background: var(--tm-paper-2);
+}
+
+.tm-toc-mini-title {
+  margin: 0 0 0.5em;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tm-red);
+}
+
+.tm-toc-mini ul {
+  margin: 0 0 0 1.1em;
+}
+
+/* ---------- layar kecil ---------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .tm-page table.tm-infobox,
+.tm-beranda table.tm-infobox {
+    float: none;
+    width: 100%;
+    margin: 0 0 1.4em;
+  }
+
+  .tm-hero {
+    padding: 1.8em 1em;
+  }
+
+  .tm-page table.tm-table {
+    font-size: 0.85rem;
+  }
+
+  .tm-nav a {
+    flex: 1 1 100%;
+  }
+}
+
+@media print {
+  .tm-page table.tm-infobox,
+.tm-beranda table.tm-infobox {
+    float: none;
+    width: 100%;
+  }
+
+  .tm-nav,
+  .tm-toc-mini {
+    display: none;
+  }
+}
