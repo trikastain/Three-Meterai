@@ -17,6 +17,11 @@ Keluaran:
     PANDUAN-PASANG.md               langkah memasang di Fandom
   preview/
     index.html                      pratinjau mandiri (satu berkas, tanpa internet)
+  site/
+    index.html                      situs statis untuk GitHub Pages (beranda + 100 bab)
+    assets/style.css                gaya situs (.github-*)
+    assets/app.js                   pencarian, tema, navigasi bilah samping
+    .nojekyll                       agar GitHub Pages tidak memproses berkas lewat Jekyll
 
 Jalankan:  python3 tools/build_fandom.py
 """
@@ -26,6 +31,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -36,6 +42,8 @@ SOURCE = ROOT / "Jianghu_Tiga_Meterai_Lengkap (1).md"
 ASSETS = ROOT / "assets"
 OUT_FANDOM = ROOT / "fandom"
 OUT_PREVIEW = ROOT / "preview"
+OUT_SITE = ROOT / "site"
+GITHUB_REPO = "trikastain/Three-Meterai"
 
 # --------------------------------------------------------------------------- #
 #  Utilitas teks
@@ -46,8 +54,11 @@ FENCE_RE = re.compile(r"^\s*```")
 ANCHOR_RE = re.compile(r'^\s*<a id="ch-\d+"></a>\s*$')
 
 
+SCRIPT_STYLE_RE = re.compile(r"<(script|style)\b.*?</\1>", re.S | re.I)
+
+
 def strip_tags(text: str) -> str:
-    return re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"<[^>]+>", "", SCRIPT_STYLE_RE.sub(" ", text))
 
 
 def slugify(text: str) -> str:
@@ -444,12 +455,24 @@ def infobox(c: Chapter, total: int) -> str:
     )
 
 
-def chapter_nav(c: Chapter, by_no: dict[int, Chapter], mode: str) -> str:
+def chapter_nav(
+    c: Chapter,
+    by_no: dict[int, Chapter],
+    mode: str,
+    slugs: dict[int, str] | None = None,
+) -> str:
     def link(n: int | None, arrow: str, cls: str) -> str:
         if n is None or n not in by_no:
             return f'<span class="{cls} tm-nav-off"></span>'
         other = by_no[n]
-        href = f"#ch-{n:02d}" if mode == "preview" else other.href
+        if mode == "preview":
+            href = f"#ch-{n:02d}"
+        elif mode == "site":
+            # dari dalam <slug>/index.html menuju saudara: ../<slug-lain>/
+            assert slugs is not None
+            href = f"../{slugs[n]}/"
+        else:
+            href = other.href
         return (
             f'<a class="{cls}" href="{html.escape(href)}">'
             f'<span class="tm-nav-arrow">{arrow}</span>'
@@ -460,6 +483,8 @@ def chapter_nav(c: Chapter, by_no: dict[int, Chapter], mode: str) -> str:
     home = '<a class="tm-nav-home" href="Beranda">Beranda</a>'
     if mode == "preview":
         home = '<a class="tm-nav-home" href="#beranda">Beranda</a>'
+    elif mode == "site":
+        home = '<a class="tm-nav-home" href="../">Beranda</a>'
     return (
         '<div class="tm-nav">'
         f'{link(c.prev, ARROW_LEFT, "tm-nav-prev")}'
@@ -759,6 +784,391 @@ def build_preview(doc: Document) -> str:
 
 
 # --------------------------------------------------------------------------- #
+#  Situs statis untuk GitHub Pages
+# --------------------------------------------------------------------------- #
+#
+# Keluaran ``site/`` memakai alamat relatif sehingga bekerja baik sebagai
+# halaman proyek (…github.io/<repo>/) maupun halaman pengguna (…github.io/).
+# Setiap bab menjadi satu halaman statis di ``<slug>/index.html``: bisa
+# ditautkan, dibagikan, dan dibuka tanpa JavaScript. Bilah samping berisi
+# pencarian judul bab dari indeks kecil yang disisipkan di beranda.
+
+SLUG_RE = re.compile(r"[^a-z0-9]+")
+SLUG_MAX = 72
+
+
+def chapter_slug(c: Chapter) -> str:
+    """Alamat halaman bab: ``bab-01-landasan-dan-batas-dunia``."""
+    base = f"bab-{c.no:02d}-" + slugify(c.title_plain)
+    base = re.sub(r"-{2,}", "-", base)
+    return base[:SLUG_MAX].rstrip("-")
+
+
+def chapter_slugs(chapters: list[Chapter]) -> dict[int, str]:
+    """Slug unik per bab; nomor bab sudah membuatnya berbeda."""
+    slugs: dict[int, str] = {}
+    seen: set[str] = set()
+    for c in chapters:
+        slug, k = chapter_slug(c), 2
+        while slug in seen:
+            slug, k = f"{chapter_slug(c)}-{k}", k + 1
+        seen.add(slug)
+        slugs[c.no] = slug
+    return slugs
+
+
+def pages_base() -> str:
+    owner, repo = GITHUB_REPO.split("/")
+    return f"https://{owner}.github.io/{repo}/"
+
+
+def absolute_url(path: str) -> str:
+    return pages_base() + path
+
+
+SITE_FAVICON = (
+'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="10" fill="#9d2b20"/>
+<rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#e6c07a" stroke-width="2"/>
+<g fill="#f6f1e6">
+<rect x="17" y="19" width="30" height="6" rx="2"/>
+<rect x="17" y="29" width="30" height="6" rx="2"/>
+<rect x="17" y="39" width="30" height="6" rx="2"/>
+</g>
+</svg>
+'''
+)
+
+
+def site_topbar(prefix: str) -> str:
+    return f"""<header class="topbar">
+  <button class="icon-btn" id="btn-menu" aria-label="Buka daftar isi" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <a class="brand" href="{prefix}">
+    <span class="brand-name">Jianghu Tiga Meterai</span>
+    <span class="brand-sub">Ensiklopedia Kanon</span>
+  </a>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="btn-theme" aria-label="Ganti tema" title="Ganti tema terang/gelap">
+      <span class="theme-dot"></span>
+    </button>
+  </div>
+</header>"""
+
+
+def site_nav(doc: Document, slugs: dict[int, str], prefix: str, current: int | None = None) -> str:
+    """Daftar bab per bagian untuk bilah samping."""
+    by_no = {c.no: c for c in doc.chapters}
+    blocks = []
+    for b in doc.bagian:
+        items = "\n".join(
+            f'          <li><a href="{prefix}{slugs[n]}/" data-no="{n:02d}"'
+            + (' class="active" aria-current="page"' if n == current else "")
+            + f"><span class=\"nav-no\">{n:02d}</span>"
+            f'<span class="nav-title">{by_no[n].display_title}</span></a></li>'
+            for n in b.numbers
+            if n in by_no
+        )
+        blocks.append(
+            f"""        <details class="nav-group" open>
+          <summary><span class="nav-roman">{b.roman}</span>{html.escape(b.name)}</summary>
+          <ul>
+{items}
+          </ul>
+        </details>"""
+        )
+    return "\n".join(blocks)
+
+
+def site_sidebar(
+    doc: Document, slugs: dict[int, str], prefix: str, current: int | None = None
+) -> str:
+    return f"""  <aside class="sidebar" id="sidebar">
+    <div class="search">
+      <input type="search" id="search" placeholder="Cari bab, tokoh, istilah…" autocomplete="off" aria-label="Cari bab">
+      <p class="search-hint"><kbd>/</kbd> untuk mencari · <kbd>Esc</kbd> untuk menutup</p>
+    </div>
+    <nav class="nav" id="nav">
+      <p class="nav-home-link"><a href="{prefix}">Beranda kanon</a></p>
+{site_nav(doc, slugs, prefix, current)}
+      <p class="nav-empty" id="nav-empty" hidden>Tidak ada bab yang cocok.</p>
+    </nav>
+  </aside>"""
+
+
+def site_page(
+    *,
+    depth: int,
+    title: str,
+    body: str,
+    doc: Document,
+    slugs: dict[int, str],
+    canonical_path: str,
+    current: int | None = None,
+    description: str = "",
+    body_class: str = "",
+) -> str:
+    """Bungkus satu halaman situs menjadi HTML lengkap.
+
+    ``depth`` = jumlah tingkat folder dari akar situs (0 untuk beranda,
+    1 untuk halaman bab), dipakai untuk menyusun alamat relatif.
+    """
+    prefix = "../" * depth if depth else "./"
+    canonical = absolute_url(canonical_path)
+    description = description or "Ensiklopedia dunia wuxia Jianghu Tiga Meterai."
+    return f"""<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:url" content="{canonical}">
+<meta name="theme-color" content="#9d2b20">
+<link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{prefix}assets/style.css">
+</head>
+<body{f' class="{body_class}"' if body_class else ''}>
+<a class="skip" href="#isi">Lompat ke isi</a>
+{site_topbar(prefix)}
+
+<div class="shell">
+{site_sidebar(doc, slugs, prefix, current)}
+  <main class="content" id="isi">
+{body}
+  </main>
+</div>
+
+<script src="{prefix}assets/app.js"></script>
+</body>
+</html>
+"""
+
+
+def chapter_toc(c: Chapter) -> str:
+    """Daftar isi kecil di atas badan bab (h2; h3 bila h2 terlalu sedikit)."""
+    for level in (2, 3):
+        found = re.findall(
+            rf'<h{level}\s+id="([^"]+)"[^>]*>(.*?)</h{level}>', c.body, re.S
+        )
+        if len(found) >= 4:
+            break
+    else:
+        return ""
+    if len(found) > 24:
+        found = found[:24]
+    items = "\n".join(
+        f'      <li><a href="#{hid}">{inline(title)}</a></li>' for hid, title in found
+    )
+    return f"""    <details class="chapter-toc" open>
+      <summary>Di halaman ini · {len(found)} subbagian</summary>
+      <ol>
+{items}
+      </ol>
+    </details>
+"""
+
+
+def site_chapter_body(
+    doc: Document, c: Chapter, by_no: dict[int, Chapter], slugs: dict[int, str], total: int
+) -> str:
+    toc = chapter_toc(c)
+    bag_id = c.bagian_label.replace("Bagian", "").strip().lower()
+    return f"""  <p class="breadcrumb"><a href="../">Beranda</a><span class="crumb-sep">›</span><a href="../#bagian-{bag_id}">{c.bagian_label} — {html.escape(c.bagian_name)}</a><span class="crumb-sep">›</span><span>Bab {c.no:02d}</span></p>
+  <article class="chapter">
+    <h1 class="chapter-title"><span class="chapter-no">Bab {c.no:02d} · {c.bagian_label}</span>{c.display_title}</h1>
+{toc}    {infobox(c, total)}
+    <div class="tm-body">
+{c.body}
+    </div>
+    {chapter_nav(c, by_no, "site", slugs)}
+  </article>"""
+
+
+def build_site_beranda(doc: Document) -> str:
+    by_no = {c.no: c for c in doc.chapters}
+    total = len(doc.chapters)
+    stats = [
+        (str(total), "bab kanon"),
+        (str(len(doc.bagian)), "bagian"),
+        (num(doc.tables_total), "tabel"),
+        (num(sum(c.subs for c in doc.chapters)), "subbagian"),
+        (num(sum(c.words for c in doc.chapters)), "kata"),
+    ]
+    stat_html = "\n".join(
+        f'        <li class="stat"><span class="stat-num">{n}</span>'
+        f'<span class="stat-label">{l}</span></li>'
+        for n, l in stats
+    )
+    cards = "\n".join(
+        f"""      <section class="bagian" id="bagian-{b.roman.lower()}">
+        <h2 class="bagian-title"><span class="bagian-no">{b.roman}</span>{html.escape(b.name)}</h2>
+        <ul class="cards">
+{chr(10).join(
+    f'          <li><a href="{chapter_slug(by_no[n])}/"><span class="card-no">Bab {n:02d}</span>'
+    f'<span class="card-title">{by_no[n].display_title}</span>'
+    f'<span class="card-meta">{by_no[n].subs} subbagian · {by_no[n].tables} tabel</span></a></li>'
+    for n in b.numbers if n in by_no
+)}
+        </ul>
+      </section>"""
+        for b in doc.bagian
+    )
+    quote = inline(doc.quote) if doc.quote else ""
+    return f"""    <section class="home" id="beranda">
+      <header class="hero">
+        <p class="hero-kicker">Ensiklopedia dunia wuxia</p>
+        <h1 class="hero-title">{inline(doc.title)}</h1>
+        <p class="hero-sub">{inline(doc.subtitle)}</p>
+        <p class="hero-meta">{html.escape(doc.meta)}</p>
+        {f'<blockquote class="hero-quote">{quote}</blockquote>' if quote else ''}
+        <p class="hero-cta"><a class="hero-btn" href="#daftar-bab">Lihat seluruh {total} bab</a></p>
+      </header>
+
+      <ul class="stats">
+{stat_html}
+      </ul>
+
+      <section class="section" id="tentang">
+        <h2>Tentang dunia</h2>
+        <div class="prose">
+{doc.intro}
+        </div>
+      </section>
+
+      <section class="section" id="peta-bagian">
+        <h2>Peta bagian</h2>
+        <div class="prose">
+{doc.peta}
+        </div>
+      </section>
+
+      <section class="section" id="daftar-bab">
+        <h2>Daftar bab</h2>
+        <p class="section-lead">Seluruh {total} bab kanon, disusun menurut {len(doc.bagian)} bagian. Tekan judul bab untuk membuka halamannya.</p>
+{cards}
+      </section>
+
+      <div class="note">
+{doc.catatan}
+      </div>
+      <p class="foot">Dokumen fiktif. Seluruh nama, angka, bahan, dan peristiwa dibuat untuk dunia cerita.</p>
+    </section>"""
+
+
+ROOT_REDIRECT = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jianghu Tiga Meterai — Ensiklopedia Kanon</title>
+<link rel="canonical" href="{base}site/">
+<meta http-equiv="refresh" content="0; url=site/">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<p>Situs kanon ada di <a href="site/">site/</a>.</p>
+</body>
+</html>
+"""
+
+
+def build_site(doc: Document) -> None:
+    """Tulis seluruh situs statis ke ``site/`` (aman bila dijalankan ulang)."""
+    by_no = {c.no: c for c in doc.chapters}
+    total = len(doc.chapters)
+    slugs = chapter_slugs(doc.chapters)
+    css = (ASSETS / "site.css").read_text(encoding="utf-8")
+    js = (ASSETS / "site.js").read_text(encoding="utf-8")
+
+    # mulai dari bersih supaya slug lama tidak tertinggal
+    if OUT_SITE.exists():
+        shutil.rmtree(OUT_SITE)
+    (OUT_SITE / "assets").mkdir(parents=True)
+
+    (OUT_SITE / "assets" / "style.css").write_text(css, encoding="utf-8")
+    (OUT_SITE / "assets" / "app.js").write_text(js, encoding="utf-8")
+    (OUT_SITE / "assets" / "favicon.svg").write_text(SITE_FAVICON, encoding="utf-8")
+    (OUT_SITE / ".nojekyll").write_text("", encoding="utf-8")
+
+    # beranda
+    (OUT_SITE / "index.html").write_text(
+        site_page(
+            depth=0,
+            title=f"{strip_md_bold(doc.title).title()} — Ensiklopedia Kanon",
+            body=build_site_beranda(doc),
+            doc=doc,
+            slugs=slugs,
+            canonical_path="",
+            description=strip_md_bold(doc.subtitle),
+        ),
+        encoding="utf-8",
+    )
+
+    # satu halaman per bab
+    for c in doc.chapters:
+        slug = slugs[c.no]
+        folder = OUT_SITE / slug
+        folder.mkdir(parents=True)
+        (folder / "index.html").write_text(
+            site_page(
+                depth=1,
+                title=f"Bab {c.no:02d} — {c.title_plain} · Jianghu Tiga Meterai",
+                body=site_chapter_body(doc, c, by_no, slugs, total),
+                doc=doc,
+                slugs=slugs,
+                canonical_path=f"{slug}/",
+                current=c.no,
+                description=f"Bab {c.no:02d} — {c.title_plain}. {c.bagian_label} — {c.bagian_name}.",
+                body_class="chapter-page",
+            ),
+            encoding="utf-8",
+        )
+
+    # sitemap + robots untuk mesin pencari
+    urls = [f"  <url><loc>{absolute_url('')}</loc></url>"]
+    urls += [f"  <url><loc>{absolute_url(slugs[c.no] + '/')}</loc></url>" for c in doc.chapters]
+    (OUT_SITE / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n",
+        encoding="utf-8",
+    )
+    (OUT_SITE / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\nSitemap: " + absolute_url("sitemap.xml") + "\n",
+        encoding="utf-8",
+    )
+
+    # halaman 404 (alamat tidak dikenal) -> kembali ke beranda
+    (OUT_SITE / "404.html").write_text(
+        site_page(
+            depth=0,
+            title="Halaman tidak ditemukan · Jianghu Tiga Meterai",
+            body="""    <section class="section">
+      <h1>Halaman tidak ditemukan</h1>
+      <p>Alamat ini tidak ada di situs kanon. Kembali ke <a href="./">beranda</a>
+      atau cari bab lewat bilah samping.</p>
+    </section>""",
+            doc=doc,
+            slugs=slugs,
+            canonical_path="404.html",
+            description="Halaman tidak ditemukan.",
+        ),
+        encoding="utf-8",
+    )
+
+    # akar repositori: arahkan ke situs bila Pages melayani dari akar main
+    (ROOT / "index.html").write_text(
+        ROOT_REDIRECT.format(base=pages_base()), encoding="utf-8"
+    )
+
+
+# --------------------------------------------------------------------------- #
 #  Panduan
 # --------------------------------------------------------------------------- #
 
@@ -908,6 +1318,8 @@ hanya tidak muncul di kotak daftar isi.
   sebelum/sesudahnya.
 - Buka `preview/index.html` di komputer untuk melihat seluruh kanon sekaligus
   sebelum diunggah (termasuk pencarian dan mode gelap).
+- Atau buka situs GitHub Pages repositori ini, yang memuat kanon yang sama:
+  <https://trikastain.github.io/Three-Meterai/>
 
 ---
 
@@ -960,6 +1372,9 @@ def main() -> None:
     # pratinjau
     (OUT_PREVIEW / "index.html").write_text(build_preview(doc), encoding="utf-8")
 
+    # situs GitHub Pages
+    build_site(doc)
+
     # ringkasan
     missing = [n for n in range(1, len(doc.chapters) + 1) if n not in by_no]
     stats = {
@@ -971,7 +1386,9 @@ def main() -> None:
         "bab_tanpa_bagian": missing,
     }
     print(json.dumps(stats, ensure_ascii=False, indent=2))
-    print(f"Keluaran: {OUT_FANDOM} ({len(doc.chapters) + 3} berkas), {OUT_PREVIEW}")
+    print(
+        f"Keluaran: {OUT_FANDOM} ({len(doc.chapters) + 3} berkas), {OUT_PREVIEW}, {OUT_SITE}"
+    )
 
 
 if __name__ == "__main__":
