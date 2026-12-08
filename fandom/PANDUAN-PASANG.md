@@ -144,6 +144,8 @@ hanya tidak muncul di kotak daftar isi.
   sebelum/sesudahnya.
 - Buka `preview/index.html` di komputer untuk melihat seluruh kanon sekaligus
   sebelum diunggah (termasuk pencarian dan mode gelap).
+- Atau buka situs GitHub Pages repositori ini, yang memuat kanon yang sama:
+  <https://trikastain.github.io/Three-Meterai/>
 
 ---
 

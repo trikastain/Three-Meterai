@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Hasil build situs GitHub Pages; dibangun ulang oleh GitHub Actions.
+/site/
