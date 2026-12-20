@@ -1,0 +1,46 @@
+kind,file,title,code,size,source,desc
+portrait,portraits/chen_bei_xuan.png,Chen Bei Xuan - Guru Besar,,96x96,,
+portrait,portraits/shen_luhua.png,Shen Luhua - Nenek Penjahit Nadi,,96x96,,
+portrait,portraits/pei_suyun.png,Pei Suyun - Pedang Awan,,96x96,,
+portrait,portraits/xue_aran.png,Xue Aran - Serigala Menahan Taring,,96x96,,
+portrait,portraits/guo_yanshu.png,Guo Yanshu - Permaisuri Cermin Retak,,96x96,,
+portrait,portraits/yan_shao.png,Yan Shao - Anak Tungku Hitam,,96x96,,
+portrait,portraits/chu_feng.png,Chu Feng - Pedang Pemutus Jembatan,,96x96,,
+portrait,portraits/shen_yao.png,Shen Yao - Tabib Seribu Ranjang,,96x96,,
+place,places/ts01_sumur_nadi_pertama.png,Sumur Nadi Pertama,TS01,48x48,"Ch. 22, TS01","Baishan / Xueling / Baishi - acuan pengukuran qi tanah, 1 TM."
+place,places/ts02_teras_sembilan_napas.png,Teras Sembilan Napas,TS02,48x48,"Ch. 22, TS02",Yunzhou / Lingyun / Yunmen - sumpah pengawal Pedang Awan 221.
+place,places/ts04_lubuk_cermin_tanpa_bayang.png,Lubuk Cermin Tanpa Bayang,TS04,48x48,"Ch. 22, TS04",Jinheng / Jinghu / Yinbo - permukaan tenang untuk bandingkan pantulan qi.
+place,places/ts07_kawah_tungku_pertama.png,Kawah Tungku Pertama,TS07,48x48,"Ch. 22, TS07",Chiyan / Honglu / Huokou - simbol perjuangan keselamatan 498.
+place,places/ts09_lembah_pinus_putih.png,Lembah Pinus Putih,TS09,48x48,"Ch. 22, TS09","Baishan / Yufeng / Songya - tempat pemulihan, dilindungi 397."
+place,places/ts10_pulau_sumpah.png,Pulau Sumpah,TS10,48x48,"Ch. 22, TS10",Danau Cermin - perundingan 1 TM dan Kuil Tiga Meterai.
+place,places/ts11_akar_seribu_pintu.png,Akar Seribu Pintu,TS11,48x48,"Ch. 22, TS11",Shanyue / Yuesen / Gumu - jaringan akar di bawah Kuil Akar Seribu.
+place,places/ts12_tangga_guntur.png,Tangga Guntur,TS12,48x48,"Ch. 22, TS12",Tianlu / Leiyuan / Leigu - jalur evakuasi pasca-badai 615.
+place,places/ts13_telaga_es_berbisik.png,Telaga Es Berbisik,TS13,48x48,"Ch. 22, TS13","Xuelang / Bingyuan / Bingchi - sumber air musim dingin, penyatuan 487."
+place,places/ts17_reruntuhan_bendungan_ketujuh.png,Reruntuhan Bendungan Ketujuh,TS17,48x48,"Ch. 22, TS17",Lushui / Nanhe / Hedao - pintu air dibuka Mo Yeyan 7 STM.
+item,items/qi_sword.png,Pedang Qi,,32x32,Ch. 57 (senjata) / Ch. 3 (qi),Pedang pendek dengan bilah qi sian; senjata khusus militia.
+item,items/scroll_qi.png,Scroll Nadi,,32x32,Ch. 12/13 (tanaman/hewan qi) / Ch. 57,Scroll parchment bertuliskan runes qi untuk larut/pelatihan.
+item,items/herb_qi.png,Herba Qi,,32x32,Ch. 12 / Ch. 73 (flora berqi),Tanaman qi: akar cokelat dan daun hijau untuk obat.
+item,items/qi_crystal.png,Kristal Qi,,32x32,Ch. 3 / Ch. 57 (benda pusaka),"Kristal qi sian, sumber energi kecil untuk skill."
+item,items/buku_index.png,Buku Indeks,,32x32,Ch. 41/91 (identitas & arsip),"Buku indeks resmi Tiga Meterai, berukuran rimbang."
+item,items/koin_1tm.png,Koin 1 TM,,32x32,Ch. 50 (mata uang 1 TM),Koin emas dengan tanda tiga bergulir satuan mata uang.
+item,items/kunci_bronze.png,Kunci Perunggu,,32x32,Ch. 57/92 (perjanjian & akses),Kunci perunggu untuk gerbang arsip dan perjanjian.
+item,items/obat_calon.png,Obat Calon,,32x32,Ch. 79 (obat/tabib),Flask obat calon dengan cairan hijau dan herba.
+tileset,tiles/grass.png,Grass,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/grass_dark.png,Grass Dark,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/dirt.png,Dirt,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/sand.png,Sand,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/water.png,Water,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/deep_water.png,Deep Water,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/bamboo.png,Bamboo,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/tree.png,Tree,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/stone_path.png,Stone Path,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/brick_floor.png,Brick Floor,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/wooden_planks.png,Wooden Planks,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/mountain.png,Mountain,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/snow.png,Snow,,16x16,,Tile 16x16 untuk peta/desa/kota.
+tileset,tiles/roof_tile.png,Roof Tile,,16x16,,Tile 16x16 untuk peta/desa/kota.
+emblem,emblems/sk01_perguruan_pedang_awan.png,SK01 - Perguruan Pedang Awan,,48x48,"Ch. 17, SK01",Sekte putih; pedang lurus untuk perubahan sudut.
+emblem,emblems/sk03_sekte_tungku_merah.png,SK03 - Sekte Tungku Merah,,48x48,"Ch. 17, SK03",Sekte abu-abu; tungku dan pengelolaan panas/kerja.
+emblem,emblems/sk19_balai_bara_hitam.png,SK19 - Balai Bara Hitam,,48x48,"Ch. 17, SK19",Organisasi hitam; abu bara dan pengelolaan area terlarang.
+emblem,emblems/sk20_sekte_benang_darah.png,SK20 - Sekte Benang Darah,,48x48,"Ch. 17, SK20",Organisasi hitam; benang darah dan jaringan utang.
+map,map.png,Peta kecil wilayah Tiga Meterai,,256x256,"Ch. 4/28/47/51 (batas, jalur, atlas)","Peta gaya top-down: daratan, sungai, gunung, hutan, 10 titik pin."
